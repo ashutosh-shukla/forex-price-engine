@@ -39,12 +39,12 @@ async function loadConfig() {
 }
 
 /* ---------- HTTP ---------- */
-async function request(path, { method = "GET", body = null, admin = false, auth = true } = {}) {
+async function request(path, { method = "GET", body = null, admin = false, auth = true, signal } = {}) {
   const headers = {};
   if (auth) { if (admin) headers["X-Admin-Key"] = App.adminKey; else headers["X-API-Key"] = App.apiKey; }
   if (body) headers["Content-Type"] = "application/json";
   const t0 = performance.now();
-  const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : null });
+  const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : null, signal });
   const ms = Math.round(performance.now() - t0);
   const text = await r.text();
   let data; try { data = JSON.parse(text); } catch (e) { data = text; }
@@ -70,7 +70,7 @@ function toast(msg, ms = 3500) { const d = document.createElement("div"); d.clas
 
 /* ---------- page chrome ---------- */
 function mountNav(active) {
-  const pages = [["index.html", "Live"], ["analysis.html", "Analysis"], ["charts.html", "Charts"], ["metrics.html", "Order-flow"], ["console.html", "API console"]];
+  const pages = [["index.html", "Live"], ["analysis.html", "Analysis"], ["strategies.html", "Strategies"], ["explorer.html", "Candle explorer"], ["charts.html", "Charts"], ["metrics.html", "Order-flow"], ["console.html", "API console"]];
   document.body.insertAdjacentHTML("afterbegin", `<header class="top"><span class="brand">Price Engine</span><nav>${
     pages.map(([h, n]) => `<a href="${h}" class="${h === active ? "active" : ""}">${n}</a>`).join("")
   }</nav><span class="spacer"></span><span id="pill-api" class="pill wait"><i></i>API</span><span id="pill-ws" class="pill wait"><i></i>WebSocket</span></header>`);

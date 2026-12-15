@@ -23,7 +23,9 @@ def split_blocks(sql: str) -> list[str]:
 
 
 async def init_schema(db) -> int:
-    blocks = split_blocks(SCHEMA_FILE.read_text(encoding="utf-8"))
+    files = (SCHEMA_FILE, SCHEMA_FILE.with_name("oracle_strategies.sql"),
+             SCHEMA_FILE.with_name("oracle_candle_evidence.sql"))
+    blocks = [block for path in files for block in split_blocks(path.read_text(encoding="utf-8-sig"))]
     for b in blocks:
         await db.execute(b)
     logs.milestone(f"Database tables are ready ({len(blocks)} schema steps applied).")

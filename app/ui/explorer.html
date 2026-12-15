@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Candle explorer · Price Engine</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="strategies.css">
+</head>
+<body><main class="strategy-page explorer-page">
+  <div class="strategy-heading"><div><h1>Candle explorer</h1>
+    <p class="muted">Inspect completed XAU/USD minutes and the strategy evidence saved at each close.</p></div>
+    <a href="strategies.html">Live strategies ↗</a>
+  </div>
+  <section class="panel">
+    <form id="range" class="row">
+      <label>First date · IST<input id="start_date" required type="date"></label>
+      <label>Last date · IST<input id="end_date" required type="date"></label>
+      <label>Daily start · IST<input id="start_time" type="time"></label>
+      <label>Daily end · IST<input id="end_time" type="time"></label>
+      <button>Load candles</button>
+    </form>
+    <p class="help">The time filter repeats on each selected date. For 30 minutes, choose 12:00 to 12:30. The end minute is excluded. Blank times include the entire day.</p>
+  </section>
+  <div id="explorer-status" class="banner idle" role="status">Loading access settings…</div>
+  <p class="help">Each column has a filter. Enter text, a comparison such as ≥5, or a range such as 3..5. Click a column heading to cycle through ascending, descending and time order.</p>
+  <section id="raw" class="panel"><h2>Candle data</h2><p class="help">Prices and tick measurements for each saved minute.</p><div class="results"></div></section>
+  <section id="algo" class="panel"><h2>Algorithm readings</h2><p class="help">Bias, stages and parameter evidence at that close. Older candles can have empty strategy readings.</p><div class="results"></div></section>
+</main>
+<script src="js/common.js"></script><script src="js/explorer.js"></script>
+</body></html>

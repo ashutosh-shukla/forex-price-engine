@@ -37,6 +37,7 @@ class IngestService:
         self._tasks: list[asyncio.Task] = []
         self._core: list[asyncio.Task] = []
         self._stream_task: asyncio.Task | None = None
+        self.disconnect_listeners: list = []
 
     # ------------------------------------------------------------------ lifecycle
     async def start(self) -> None:
@@ -138,6 +139,11 @@ class IngestService:
 
     async def _on_disconnected(self, reason: str) -> None:
         logs.milestone(f"The OANDA price stream disconnected because {reason}.")
+        for listener in self.disconnect_listeners:
+            try:
+                listener()
+            except Exception as exc:
+                logs.error_throttled("strategy-disconnect", "A stream interruption listener failed.", exc)
 
     # ------------------------------------------------------------------ housekeeping
     async def _flush_loop(self) -> None:

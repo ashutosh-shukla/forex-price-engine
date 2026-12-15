@@ -10,6 +10,24 @@ OANDA stream -> candle engine (all timeframes + metrics, in memory) -> websocket
                                   +-> Oracle ADB (1m candles with metrics)  -> REST API (any timeframe, built by SQL)
 ```
 
+
+## XAU/USD strategy screen
+
+Open **Strategies** at `/ui/strategies.html` and click **Enable alert sounds** on the overview. **Description & readings** opens a separate tab with the BUY and SELL checks, current values and frozen price levels. Recorded history loads silently. New watch, confirmation, entry-ready, warning, protection and exit events have distinct sounds. Keep the overview open to hear them.
+
+The rules consume completed live 1-minute candles and fresh OANDA quotes even when manual Analysis capture is off. Seven branches compete for one simulated position. F and X are observations. By default refined pressure A+ owns the pressure branch. The operator executes at their broker and can use **Broker fills** in the detail screen to record actual prices, sizes in troy ounces and fees. Paper statistics use modeled midpoint entries and exits. The optional broker journal tracks actual executions separately.
+
+**Upgrade an existing database.** Run `sql/oracle_strategies.sql` as the engine schema owner in Oracle Database Actions using **Run Script**, or run `python engine_ctl.py initdb`. The migration creates four strategy tables. The Python initializer also applies the existing base schema for fresh installations. With missing strategy tables the strategy service waits and retries while the rest of the application continues to operate.
+
+**Settings.** Set `STRATEGY_WINDOW_MINUTES` to the maximum time for a watch to confirm. The default is 10. Set 0 to allow the watch until session close, or specify another whole number of minutes. A confirmation must still pass its next scheduled quote check. The countdown never closes a filled trade. Entries use 10:00 through 22:29 IST. The default `STRATEGY_TARGET_POINTS=8`, `STRATEGY_STOP_POINTS=3` and `STRATEGY_COST_POINTS=0.50` are in USD per ounce. `STRATEGY_RISK_MODE=structure` uses eligible three-candle wick stops within the tested net 2–3× reward-to-risk range. `STRATEGY_REFINED_PRESSURE=false` promotes baseline A. Restart to apply settings. Existing paper positions keep their original parameters.
+
+**Cloud.** Use one process and one ingest worker, HTTPS on the public-facing reverse proxy and `ENGINE_ENV=production`. Supply the Oracle wallet and environment securely at deployment. Enter the admin key in **API console** on a trusted browser, then open Strategies. Keep XAU_USD active in the price feed. The feature does not send broker orders. A browser that is muted, asleep or closed cannot deliver audio.
+
+**Verify.** Run `python -m tests.run_tests` from the project root. With Node.js 18 or newer, run `node --test tests/strategy_ui.test.cjs`. For historical exports use `python -m scripts.replay_strategies exports.zip --mode both --window 10 --target 8 --split-date 2026-12-02`. Add `--summary results.json`, `--trades trades.csv` or `--events signals.jsonl` to save results. The replay needs paired engine_1m and analysis_candles CSV exports for XAU_USD. OHLC test fills use an assumed intraminute path. Live paper fills use the observed quote sequence.
+
+The [release guide](docs/Strategy_release_guide.pdf) includes setup, SQL, Git instructions, validation results and a file map.
+
+
 ## 1. One-time setup (Windows)
 
 You need **Python 3.10 or newer** (check with `python --version`).

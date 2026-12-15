@@ -82,3 +82,7 @@ htmlcov/
 *.temp
 *.old
 *.orig
+
+# Local strategy exports and test tooling
+exports/
+.ruff_cache/

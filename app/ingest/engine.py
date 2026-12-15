@@ -29,6 +29,7 @@ class CandleEngine:
         self.recent: dict[str, deque] = {}            # last few minutes of (ts_ms, mid) per pair, for rolling windows
         self.close_listeners: list = []               # fn(symbol, tf, CandleState) called when a candle closes
         self.tick_listeners: list = []                # fn(symbol, ts_ms, mid) called for every price
+        self.quote_listeners: list = []               # fn(symbol, ts_ms, bid, ask) after closing the previous bar
         self.ticks_total = 0
         self.ticks_window = 0
         self.late_ticks = 0
@@ -80,6 +81,11 @@ class CandleEngine:
                 fn(symbol, ts_ms, mid)
             except Exception as exc:
                 logs.error_throttled("tick-listener", "A price listener failed.", exc)
+        for fn in self.quote_listeners:
+            try:
+                fn(symbol, ts_ms, bid, ask)
+            except Exception as exc:
+                logs.error_throttled("quote-listener", "A strategy quote listener failed.", exc)
 
     # ------------------------------------------------------------------ closing
     def _publish_forming(self, symbol: str, name: str, st: CandleState, final: bool) -> None:

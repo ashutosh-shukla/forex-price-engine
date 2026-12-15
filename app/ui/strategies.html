@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Strategies · Price Engine</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="strategies.css">
+</head>
+<body>
+<main class="strategy-page">
+  <div class="strategy-heading">
+    <div>
+      <a id="back" href="strategies.html" hidden>← All strategies</a>
+      <h1 id="page-title">Gold strategies</h1>
+      <p id="subtitle" class="muted">XAU/USD · Choose your direction, watch the evidence, then review the paper trade.</p>
+    </div>
+    <div class="strategy-tools">
+      <span class="chip">Paper book</span>
+      <button id="sound" class="ghost" type="button" aria-pressed="false">Enable alert sounds</button>
+    </div>
+  </div>
+  <div id="message" class="banner idle" role="status">Connecting to the strategy engine…</div>
+  <section id="bias-panel" class="panel bias-panel">
+    <div><h2>Trading direction</h2><p class="help">One setting controls all three strategies. OFF pauses new entries.</p></div>
+    <div id="bias-control" role="group" aria-label="Manual trading direction">
+      <button type="button" class="ghost" data-bias="OFF" aria-pressed="false" disabled>Off</button>
+      <button type="button" class="ghost" data-bias="BUY" aria-pressed="false" disabled>Buy</button>
+      <button type="button" class="ghost" data-bias="SELL" aria-pressed="false" disabled>Sell</button>
+    </div>
+    <span id="bias-status" class="help" role="status"></span>
+  </section>
+  <div id="latest-alert" class="panel" aria-live="polite" hidden></div>
+  <div id="market-strip" class="panel market-strip" aria-label="Current market and strategy settings"></div>
+  <p id="evidence-help" class="help">Live readings can change until the minute closes. The light marker shows the live value against the shaded passing range. Closed checks drive the strategy stage. Entry still requires the live quote trigger.</p>
+  <section id="overview" class="strategy-grid" aria-label="Strategy cards"></section>
+  <section id="detail" class="panel" hidden>
+    <div class="strategy-heading"><div><h2 id="detail-name">Strategy details</h2><p id="description" class="muted"></p></div></div>
+    <div id="rule"></div>
+    <div class="tablewrap"><table class="readings"><caption id="readings-caption">Decision checks</caption>
+      <thead><tr><th>Parameter</th><th>Actual</th><th>Required</th><th>Check</th></tr></thead><tbody id="checks"></tbody>
+    </table></div>
+    <div id="previous-checks"></div>
+    <div id="box-context"></div>
+  </section>
+  <section class="panel"><h2>Current paper position</h2><div id="position" class="muted">Waiting for state.</div></section>
+  <div id="strategy-plots"></div>
+  <div class="two">
+    <section class="panel"><div class="strategy-heading"><h2>Signal journal</h2><span class="muted">IST</span></div>
+      <div id="journal" class="journal" aria-label="Recent strategy events"></div>
+      <div id="event-status" class="help" role="status"></div>
+    </section>
+    <section class="panel"><h2>Recorded performance</h2><div id="performance" class="muted">Loading paper results…</div>
+      <div id="performance-status" class="help" role="status"></div>
+    </section>
+  </div>
+  <section class="panel"><div class="strategy-heading"><h2>Paper trade history</h2><span class="muted">IST · price points per ounce</span></div>
+    <div id="ledger"></div><div id="trade-status" class="help" role="status"></div>
+    <button id="more" class="ghost" type="button" hidden>Load older trades</button>
+  </section>
+  <section class="panel" id="manual" hidden>
+    <div class="strategy-heading"><h2 id="manual-title" tabindex="-1">Broker fill journal</h2><button class="ghost" id="fill-close" type="button">Close journal</button></div>
+    <p id="fill-linked"></p>
+    <p class="help">Record executions already made at your broker. Quantities are troy ounces and fees are US dollars.</p>
+    <div id="fill-summary"></div><div id="fill-history"></div>
+    <form class="row fill-form" id="fill-form">
+      <label>Leg<select id="fill-leg"><option value="ENTRY">Entry</option><option value="EXIT">Exit</option></select></label>
+      <label>Execution time · IST<input required type="datetime-local" step="1" id="fill-time"></label>
+      <label>Fill price · USD/oz<input required type="number" step="any" min="0" id="fill-price"></label>
+      <label>Quantity · oz<input required type="number" step="any" min="0" id="fill-qty"></label>
+      <label>Fee · USD<input required type="number" step="any" min="0" value="0" id="fill-fee"></label>
+      <button id="fill-save" type="submit">Record fill</button>
+    </form>
+    <p id="fill-status" class="help" role="status"></p>
+  </section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/strategy-alerts.js"></script>
+<script src="js/strategy-view.js"></script>
+<script src="js/strategy-plots.js"></script>
+<script src="js/strategy-fills.js"></script>
+<script src="js/strategies.js"></script>
+</body></html>
