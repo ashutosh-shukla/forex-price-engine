@@ -100,6 +100,8 @@ class Settings(BaseSettings):
 
     # --- XAU/USD operator alerts and the shared paper book
     STRATEGIES_ENABLED: bool = True
+    EXECUTION_ENABLED: bool = True
+    EXECUTION_QUOTE_AUDIT: bool = True
     STRATEGY_WINDOW_MINUTES: int = Field(default=10, ge=0, le=1440)
     BIAS_WINDOW_MINUTES: int = Field(default=3, ge=1, le=1440)
     BIAS_TARGET_POINTS: float = Field(default=9, gt=0, allow_inf_nan=False)

@@ -1,0 +1,116 @@
+.ex { --soft:#acb8c8; --buy:#52d9a0; --sell:#ff8094; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.ex [hidden] { display:none !important }
+.ex h1,.ex h2,.ex h3,.ex p { margin:0 }
+.ex h1 { font-size:21px }
+.ex h2 { font-size:16px }
+.ex h3 { font-size:14px }
+.ex p + p { margin-top:8px }
+.ex .muted,.ex .help { color:var(--soft) }
+.ex .help,.ex small { font-size:12.5px }
+.ex button,.ex a { touch-action:manipulation }
+.ex button:hover,.ex .ex-link:hover { filter:brightness(1.19) }
+.ex button:focus-visible,.ex a:focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+.ex-row,.ex-line { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px }
+.ex-row { justify-content:space-between }
+.ex-heading { margin-bottom:14px }
+.ex-heading time,.ex .ex-sub { font-size:13px }
+.ex .ex-sub { margin:20px 0 10px; scroll-margin-top:95px }
+.ex-tag,.ex-link { display:inline-flex; align-items:center; gap:5px; font-size:12px; border:1px solid var(--line); border-radius:5px; padding:3px 8px; background:var(--panel2); color:var(--soft); font-weight:600; max-width:100% }
+.ex-link { font-size:14px; padding:8px 13px; color:#a5c8ff; border-color:#3c597f; background:#182a41 }
+.ex button[aria-pressed=true] { color:var(--buy); border-color:var(--buy) }
+.ex .positive { color:var(--buy) }
+.ex .negative { color:var(--sell) }
+.ex .caution { color:#f4c765 }
+.ex .quiet { color:var(--soft) }
+.ex .positive.ex-tag { background:#122e29; border-color:#205844 }
+.ex .negative.ex-tag { background:#361e29; border-color:#653142 }
+.ex .caution.ex-tag { background:#30281b; border-color:#5b4828 }
+.ex .ex-tag.info { background:#1d304b; color:#b2d3ff; border-color:#345680 }
+.ex #overview:empty { display:none }
+.ex #overview { padding:0; overflow:hidden }
+.ex-quote { display:grid; grid-template-columns:1.1fr 1fr 1.65fr; align-items:center; gap:18px; padding:18px 20px }
+.ex-price { font:700 clamp(30px,3.1vw,42px)/1.25 var(--mono); margin:3px 0 }
+.ex-label { color:var(--soft); font-size:11.5px; font-weight:600; letter-spacing:.45px; text-transform:uppercase }
+.ex-switch { display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px; padding:3px; background:var(--bg); border:1px solid var(--line); border-radius:7px; margin:9px 0 }
+.ex-switch span { font-size:13px; font-weight:600; color:var(--soft); padding:7px 2px; text-align:center; border-radius:4px }
+.ex-switch .current.buy { background:#154332; color:#85f2be }
+.ex-switch .current.sell { background:#512635; color:#ffa8b5 }
+.ex-switch .current.neutral { background:#353e50; color:var(--text) }
+.ex-bias { padding:0 18px; border-inline:1px solid var(--line) }
+.ex-bars { display:grid; grid-template-columns:repeat(2,1fr); gap:18px }
+.ex-bars strong { font:600 18px var(--mono); margin:7px 0; display:block }
+.ex-track { background:var(--line); border-radius:6px; height:4px; margin:10px 0 6px; overflow:hidden }
+.ex-track i { display:block; height:100%; background:var(--accent) }
+.ex-foot { padding:10px 16px; border-top:1px solid var(--line); font-size:12.5px; background:#131922 }
+.ex-grid,.ex-lists { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:10px 0 }
+.ex-lists { grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)) }
+.ex .card { min-width:0; display:flex; flex-direction:column; gap:10px }
+.ex .card.highlight { border-color:#598de2 }
+.ex .ex-btn { color:#a3c8ff; background:none; font-size:13px; padding:2px 0; text-align:left }
+.ex .ex-item { display:flex; flex-direction:column; gap:3px }
+.ex .ex-item b { font:600 13px var(--mono) }
+.ex-steps { display:flex; flex-wrap:wrap; gap:8px 16px }
+.ex .ex-steps { padding:9px 0; border-block:1px solid var(--line) }
+.ex .ex-disposition { flex:1; line-height:1.5 }
+.ex .ex-slot h3 { font-size:16px }
+.ex .ex-slot .ex-label { color:#9ec5ff; font:600 13px var(--mono) }
+.ex .ex-note { padding:10px 12px; border-radius:7px; background:var(--panel2); font-size:13px }
+.ex-list { display:grid; gap:8px; text-align:left; border:1px solid var(--line); background:var(--panel); color:var(--text); padding:12px }
+.ex .ex-metric { align-self:start; gap:7px }
+.ex-metric h3 { font-size:15px }
+.ex-time { font:600 12px var(--mono); color:#adcfff; white-space:nowrap }
+.ex table { table-layout:fixed; font-size:12px }
+.ex thead th,.ex tr td { white-space:normal; position:static; padding:6px 4px; cursor:default; color:var(--soft); font-weight:400 }
+.ex th:first-child,.ex td:first-child { width:34%; color:var(--text); padding-left:0 }
+.ex td:last-child,.ex th:last-child { padding-right:0 }
+.ex td { vertical-align:middle }
+.ex td:nth-child(2) { color:var(--text); font-family:var(--mono) }
+.ex tr:last-child td { border-bottom:none }
+.ex .ex-trigger { font-size:12.5px; color:var(--text); padding:0; background:none; text-align:left; width:100% }
+.ex .ex-trigger:hover,.ex .ex-btn:hover { text-decoration:underline }
+.ex .ex-grid .ex-metric th:nth-child(2),.ex .ex-grid .ex-metric td:nth-child(2) { width:23% }
+.ex .ex-grid .ex-metric td:nth-child(2) { font-size:12px; font-weight:600 }
+.ex .ex-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.ex .ex-candle { background:var(--bg); padding:10px; border-radius:7px; min-width:0 }
+.ex-candle svg { height:95px; display:block; width:100%; margin:5px 0 }
+.ex-candle .ex-label { font-size:11px; letter-spacing:.22px }
+.ex .ex-candle .ex-row { gap:2px; font-size:12px; margin:4px 0 }
+.ex .ex-empty { padding-block:16px; color:var(--soft); font-size:13px }
+.ex .ex-history-row,.ex .ex-record-head { display:grid; grid-template-columns:1.35fr 1fr 1fr 1fr 1fr .75fr; gap:9px; align-items:center; padding:11px 4px; border-bottom:1px solid var(--line); font-size:13px }
+.ex .ex-record-head { color:var(--soft); font-size:12px; padding-top:0 }
+.ex .ex-history-row:last-child { border-bottom:none }
+.ex .ex-history-row .ex-tag { justify-self:start }
+.ex-event { display:grid; grid-template-columns:86px 90px minmax(0,1fr); align-items:baseline; gap:9px; padding:8px 0; font-size:13px }
+.ex-event + .ex-event { border-top:1px solid var(--line) }
+.ex #predictions { scroll-margin-top:110px }
+.ex #source { margin-bottom:18px }
+dialog.ex { background:var(--panel); border:1px solid #41516a; border-radius:12px; color:var(--text); width:min(650px,95%); max-height:85vh; padding:0 18px 20px }
+dialog.ex::backdrop { background:rgba(0,0,0,.6) }
+.ex .dialog-title { position:sticky; top:0; z-index:1; padding:15px 0; border-bottom:1px solid var(--line); margin-bottom:15px; background:var(--panel) }
+.ex #inspect-content { display:grid; gap:12px }
+.ex #inspect-content :is(td,th) { font-size:13px }
+.ex #inspect-content .ex-steps { gap:16px 24px }
+@media(max-width:1210px){
+  .ex-quote { grid-template-columns:1fr 1fr }
+  .ex-bias { border:0; padding:0 }
+  .ex-bars { grid-column:span 2 }
+  .ex-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:790px){
+  .ex-grid { grid-template-columns:1fr }
+  .ex .ex-record-head { display:none }
+  .ex .ex-history-row { grid-template-columns:1fr 1fr 1fr }
+  main.ex { padding:14px 12px }
+}
+@media(max-width:590px){
+  .ex-quote { grid-template-columns:1fr; padding:14px }
+  .ex-bars { grid-column:1 }
+  .ex .card { padding:12px }
+  .ex .ex-history-row { grid-template-columns:1fr 1fr }
+  .ex .ex-event { grid-template-columns:72px 1fr }
+  .ex .ex-event :last-child { grid-column:1 / -1 }
+  .ex .ex-btn,.ex .ex-trigger { min-height:32px }
+  .ex .ex-pair { gap:6px }
+  .ex .ex-candle { padding:7px }
+  .ex tr td,.ex thead th { padding:5px 2px; font-size:11.5px }
+}

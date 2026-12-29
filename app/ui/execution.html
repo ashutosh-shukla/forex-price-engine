@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Execution · Price Engine</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="execution.css">
+</head>
+<body>
+<main class="ex">
+  <div class="ex-row ex-heading">
+    <div class="ex-line"><h1>Execution</h1><span class="ex-tag">Paper only</span><time id="clock" class="mono"></time></div>
+    <div class="ex-line">
+      <button id="sound" class="ghost" type="button" aria-pressed="false">Enable sounds</button>
+      <a class="ex-link" href="execution-history.html">History ↗</a>
+    </div>
+  </div>
+  <div id="error" role="alert" class="banner closed" hidden></div>
+  <div id="status" class="banner idle" role="status">Connecting to Execution…</div>
+  <section id="overview" class="panel" aria-label="Live price and daily direction"></section>
+  <div class="ex-row ex-sub">
+    <h2>Evening opportunities</h2><span class="muted" id="session"></span>
+  </div>
+  <div id="slots" class="ex-grid"></div>
+  <div class="ex-row ex-sub">
+    <h2>Live readings</h2><div class="ex-line"><a href="#predictions">Candle forecasts ↓</a><button class="ghost" type="button" id="expand" aria-expanded="false">Show all readings</button></div>
+  </div>
+  <p class="help">Each card follows its current IST candle. Select a reading for its formula and meaning. A dash means the input is unavailable.</p>
+  <div id="metrics" class="ex-grid"></div>
+  <section id="diagnostics">
+    <div class="ex-row ex-sub"><h2>Structure checks</h2><span class="muted">Context only · Select a checklist for details</span></div>
+    <div id="checklists" class="ex-lists"></div>
+  </section>
+  <section id="predictions">
+    <div class="ex-row ex-sub"><h2>Candle forecasts</h2><span class="muted">Direction scores use settled predictions</span></div>
+    <p class="help">Previews can change before close and never trigger entry. Candle heights are scaled separately. Positive reversal shows recovery from a low. Negative shows retreat from a high.</p>
+    <p id="validation" class="help" hidden></p>
+    <div id="forecasts" class="ex-grid"></div>
+  </section>
+  <div class="ex-row ex-sub"><h2>Recent alerts</h2><a href="execution-history.html">View results ↗</a></div>
+  <div id="events" class="panel"></div>
+  <footer id="source" class="help"></footer>
+</main>
+<dialog id="inspect" class="ex" aria-labelledby="inspect-title">
+  <div class="ex-row dialog-title">
+    <h2 id="inspect-title"></h2>
+    <form method="dialog"><button type="submit" class="ghost">Close</button></form>
+  </div>
+  <div id="inspect-content"></div>
+</dialog>
+<script src="js/common.js"></script>
+<script src="js/execution-view.js"></script>
+<script src="js/strategy-alerts.js"></script>
+<script src="js/execution.js"></script>
+</body>
+</html>

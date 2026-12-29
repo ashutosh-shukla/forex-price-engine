@@ -7,7 +7,13 @@ html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-
 a{color:var(--accent);text-decoration:none}
 header.top{display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 header.top .brand{font-weight:700;letter-spacing:.3px}
-header.top nav{display:flex;gap:4px}
+header.top nav{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;min-width:0;scrollbar-width:thin}
+header.top .pill,header.top .brand{flex:none;white-space:nowrap}
+@media(max-width:950px){
+  header.top{flex-wrap:wrap;padding:8px 12px;gap:7px}
+  header.top nav{order:5;width:100%}
+  header.top .pill{font-size:11px;padding:3px 6px}
+}
 header.top nav a{padding:6px 12px;border-radius:6px;color:var(--muted)}
 header.top nav a.active,header.top nav a:hover{background:var(--panel2);color:var(--text)}
 header.top .spacer{flex:1}

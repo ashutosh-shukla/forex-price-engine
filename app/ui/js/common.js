@@ -70,10 +70,16 @@ function toast(msg, ms = 3500) { const d = document.createElement("div"); d.clas
 
 /* ---------- page chrome ---------- */
 function mountNav(active) {
-  const pages = [["index.html", "Live"], ["analysis.html", "Analysis"], ["strategies.html", "Strategies"], ["explorer.html", "Candle explorer"], ["charts.html", "Charts"], ["metrics.html", "Order-flow"], ["console.html", "API console"]];
+  const pages = [["index.html", "Live"], ["analysis.html", "Analysis"], ["strategies.html", "Strategies"], ["execution.html", "Execution"], ["execution-history.html", "Execution history"], ["explorer.html", "Candle explorer"], ["charts.html", "Charts"], ["metrics.html", "Order-flow"], ["console.html", "API console"]];
   document.body.insertAdjacentHTML("afterbegin", `<header class="top"><span class="brand">Price Engine</span><nav>${
     pages.map(([h, n]) => `<a href="${h}" class="${h === active ? "active" : ""}">${n}</a>`).join("")
   }</nav><span class="spacer"></span><span id="pill-api" class="pill wait"><i></i>API</span><span id="pill-ws" class="pill wait"><i></i>WebSocket</span></header>`);
+  const nav = document.querySelector("header.top nav");
+  const current = nav?.querySelector("a.active");
+  if (current) {
+    current.setAttribute("aria-current", "page");
+    nav.scrollLeft = Math.max(0, current.offsetLeft - nav.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2);
+  }
 }
 function setPill(id, state, text) { const el = document.getElementById(id); if (!el) return; el.className = "pill " + state; el.lastChild.textContent = text; }
 async function checkApi() {

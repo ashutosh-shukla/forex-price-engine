@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Execution history · Price Engine</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="execution.css">
+</head>
+<body>
+<main class="ex">
+  <div class="ex-row ex-heading">
+    <div class="ex-line"><h1>Execution history</h1><span class="ex-tag">Paper only</span></div>
+    <a class="ex-link" href="execution.html">← Execution</a>
+  </div>
+  <form id="filters" class="panel row">
+    <label>Records<select id="kind"><option value="all">All records</option><option value="strategy">Strategies</option><option value="forecast">Forecasts</option></select></label>
+    <label>Day · IST<input id="day" type="date"></label>
+    <button id="reload" type="submit">Refresh results</button>
+    <button id="reset" type="button" class="ghost">Clear filters</button>
+    <span id="status" role="status" class="muted">Loading history…</span>
+  </form>
+  <div id="error" class="banner closed" role="alert" hidden></div>
+  <section id="summary-section" hidden>
+    <h2>Recorded performance</h2>
+    <div id="summary" class="ex-grid"></div>
+  </section>
+  <section>
+    <div class="ex-row ex-sub"><h2>Decision journal</h2><span class="muted">IST · Net in price points per ounce</span></div>
+    <div id="records" class="panel"></div>
+    <button type="button" class="ghost" id="more" hidden>Load earlier results</button>
+  </section>
+</main>
+<dialog id="inspect" class="ex" aria-labelledby="inspect-title">
+  <div class="ex-row dialog-title">
+    <h2 id="inspect-title"></h2>
+    <form method="dialog"><button type="submit" class="ghost">Close</button></form>
+  </div>
+  <div id="inspect-content"></div>
+</dialog>
+<script src="js/common.js"></script>
+<script src="js/execution-view.js"></script>
+<script src="js/execution-history.js"></script>
+</body>
+</html>

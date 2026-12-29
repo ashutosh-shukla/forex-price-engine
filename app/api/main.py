@@ -18,6 +18,7 @@ from app.api.routes import (
     admin,
     analysis,
     candle_explorer,
+    execution,
     manual_fills,
     market,
     public,
@@ -35,6 +36,8 @@ from app.store.db import Database
 from app.store.schema import analysis_tables_ready, missing_tables
 from app.store.strategy_repo import StrategyRepository
 from app.strategies.service import StrategyService
+from app.execution.service import ExecutionService
+from app.store.execution import ExecutionRepository
 
 settings = get_settings()
 logs.setup_logging(settings.log_dir, settings.LOG_LEVEL)
@@ -87,6 +90,11 @@ async def lifespan(app: FastAPI):
         )
         await strategy_service.start()
         lifetime.push_async_callback(strategy_service.shutdown)
+        app.state.execution = execution_service = ExecutionService(
+            s, ingest, ExecutionRepository(db)
+        )
+        await execution_service.start()
+        lifetime.push_async_callback(execution_service.shutdown)
         analysis_ready = await analysis_tables_ready(db)
         if not analysis_ready:
             logs.warn(
@@ -127,6 +135,7 @@ app.include_router(market.router)
 app.include_router(admin.router)
 app.include_router(analysis.router)
 app.include_router(strategies.router)
+app.include_router(execution.router)
 app.include_router(manual_fills.router)
 app.include_router(ws.router)
 app.include_router(candle_explorer.router)

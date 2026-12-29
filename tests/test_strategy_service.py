@@ -28,6 +28,7 @@ class TestStore:
         self.revision = 0
         self.state = None
         self.events = []
+        self.minutes = []
         self.fail_once = False
         self.conflict = False
 
@@ -37,7 +38,7 @@ class TestStore:
     async def load(self, symbol):
         return self.revision, deepcopy(self.state)
 
-    async def save(self, symbol, expected, state, events):
+    async def save(self, symbol, expected, state, events, *, minutes=()):
         if self.conflict:
             raise CheckpointConflict("unrelated writer")
         assert expected == self.revision
@@ -47,6 +48,7 @@ class TestStore:
         self.revision += 1
         self.state = deepcopy(state)
         self.events.extend(deepcopy(events))
+        self.minutes.extend(deepcopy(minutes))
         return self.revision
 
 
@@ -75,15 +77,16 @@ def test_live_candles_generate_durable_events_without_manual_capture():
                 ingest.engine.on_tick(SYMBOL, ts, price - 0.10, price + 0.10)
             await asyncio.sleep(0)
         board = svc.snapshot(SYMBOL)
-        assert board["ready"] and len(board["cards"]) == 5 and board["warm_bars"] == 15
+        assert board["ready"] and len(board["cards"]) == 3 and board["warm_bars"] > 0
+        assert board["bias"] == "OFF" and board["forming_features"]
         assert not board["feed_stale"] and board["quote"]["ask"] > board["quote"]["bid"]
         assert svc.snapshot("EUR_USD") is None
+        changed = await svc.set_bias("BUY")
+        assert changed["bias"] == "BUY" and repo.state["bias"] == "BUY"
         await svc.shutdown()
         assert repo.revision > 5 and repo.state["last_bar_ms"] == START + 20 * 60000
         kinds = {event["kind"] for event in repo.events}
-        assert {"WATCH", "CONFIRMED", "ENTRY_READY", "PAPER_ENTRY", "EXIT"} <= kinds, kinds
-        entries = [e for e in repo.events if e["kind"] == "PAPER_ENTRY"]
-        assert entries[0]["payload"]["market_quote"]["ask"] > entries[0]["payload"]["market_quote"]["bid"]
+        assert "PAPER_ENTRY" not in kinds and len(repo.minutes) == 21
         assert not ingest.engine.quote_listeners and not ingest.engine.close_listeners
 
     asyncio.run(exercise())
@@ -172,6 +175,7 @@ def test_real_application_lifespan_private_board_and_live_listener():
             AUTO_ANALYSIS_ENABLED=False,
             STRATEGIES_ENABLED=True,
             ALERT_WEBHOOK_URL="",
+            EXECUTION_ENABLED=False,  # this fixture only implements the original strategy store
         )
         store = TestStore()
         with (
@@ -193,7 +197,11 @@ def test_real_application_lifespan_private_board_and_live_listener():
                     assert res.status_code == 200, res.text
                     board = res.json()
                     assert board["ready"] and board["quote"]["mid"] == 3500.1
-                    assert board["execution_mode"] == "PAPER" and len(board["cards"]) == 5
+                    assert board["execution_mode"] == "PAPER" and len(board["cards"]) == 3
+                    bias_url = "/v1/strategies/bias"
+                    assert (await client.post(bias_url, json={"side": "SELL"})).status_code == 401
+                    saved = await client.post(bias_url, json={"side": "SELL"}, headers={"X-Admin-Key": settings.ADMIN_API_KEY})
+                    assert saved.status_code == 200 and saved.json()["bias"] == "SELL"
             assert store.revision >= 1
 
     asyncio.run(check())

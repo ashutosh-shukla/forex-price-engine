@@ -87,8 +87,59 @@ test("manual broker journal reuses a UUID for retries and scopes it to trade and
   assert.notEqual(journal.retryKey("trade-2",body).id,first.id);
   assert.notEqual(journal.retryKey("trade-1",{...body,fee_usd:.1}).id,first.id);
 });
-test("broker journal actions appear only on linked trades in the detail view", () => {
+test("broker journal actions are linked to the corresponding paper trades", () => {
   const item={id:'x"y',setup:"A+",side:"SELL",entry:3600,status:"OPEN"};
   assert.doesNotMatch(view.trades([item]),/data-trade/);
   assert.match(view.trades([item],true),/data-trade="x&amp;quot;y"|data-trade="x&quot;y"/);
 });
+
+const explorer = require("../app/ui/js/explorer.js");
+const plots = require("../app/ui/js/strategy-plots.js");
+
+test("forming readings can pass independently while closed trigger evidence still waits",()=>{
+  const check={key:"jump",label:"With-side jump",stage:"proof",value:0,operator:">=",threshold:.6,unit:"$",passed:false};
+  const live={...check,value:.75,passed:true};
+  const html=view.cardHtml({name:"Reversal",side:"BUY",id:"reversal",state:"WATCH",phase:"rejection",
+    checks:[check],all_checks:[check],live_checks:[live],all_live_checks:[live]},"XAU_USD");
+  assert.match(html,/0 \/ 1 closed checks passed/);
+  assert.match(html,/Live <b>\$0.75/); assert.match(html,/Close <b>\$0</);assert.match(html,/Close · Wait/);
+  assert.match(html,/Requires ≥ \$0.6/);assert.match(html,/class="check-gauge"/);
+  assert.doesNotMatch(html,/side-SELL/);
+});
+
+test("missing forming readings never inherit the last completed value",()=>{
+  const markup=view.readings({checks:[{key:"w",label:"Wick",value:.75,threshold:.5,operator:">=",passed:true}],live_checks:[]});
+  assert.match(markup,/Live <b>—/);assert.match(markup,/Close · Pass/);
+});
+
+test("each explorer filter combines numeric comparisons, ranges, and case-insensitive text",()=>{
+  const rows=[{t:1,v:3,stage:"Ranging"},{t:2,v:4,stage:"RANGING"},{t:3,v:null,stage:"Ranging"},{t:4,v:6,stage:"holding"}];
+  assert.deepEqual(explorer.selectRows(rows,{v:"3..4",stage:"rang"},null),rows.slice(0,2));
+  assert.deepEqual(explorer.selectRows(rows,{v:"≥4"},null),[rows[1],rows[3]]);
+  assert.equal(explorer.predicate("< 0")(-.01),true);assert.equal(explorer.predicate("< 0")(null),false);
+});
+
+test("column sort cycles and sees all loaded minutes, with missing values last",()=>{
+  const rows=[{v:11},{v:2},{v:0},{v:null}];
+  const asc=explorer.nextSort(null,"v"),desc=explorer.nextSort(asc,"v");
+  assert.deepEqual(explorer.selectRows(rows,{},asc).map(x=>x.v),[0,2,11,null]);
+  assert.deepEqual(explorer.selectRows(rows,{},desc).map(x=>x.v),[11,2,0,null]);
+  assert.equal(explorer.nextSort(desc,"v"),null);
+  assert.deepEqual(explorer.selectRows(rows,{},null),rows);
+});
+
+test("correlation reports positive and negative r, and hides undefined or undersized samples",()=>{
+  assert.equal(plots.pearson([[0,1],[1,2],[2,3]]),1);
+  assert.equal(plots.pearson([[0,2],[1,1],[2,0]]),-1);
+  assert.equal(plots.pearson([[0,2],[0,1],[0,0]]),null);
+  assert.equal(plots.pearson([[0,0],[1,1]]),null);
+});
+
+test("one jump can have distinct size, dominance and counter-tick thresholds at the same stage",()=>{
+  const common={key:"max_jump_up",stage:"confirm",value:.45,unit:"$",operator:">",passed:true};
+  const size={...common,label:"Jump floor",threshold:.4},dominance={...common,label:"Beats opposing jump",threshold:.3};
+  const html=view.readings({all_checks:[size,dominance],all_live_checks:[size,{...dominance,threshold:.6,passed:false}]});
+  assert.match(html,/Jump floor/); assert.match(html,/Beats opposing jump/);
+  assert.match(html,/Live requires &gt; \$0.6 · Close required &gt; \$0.3/);
+});
+

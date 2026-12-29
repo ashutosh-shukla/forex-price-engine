@@ -31,9 +31,14 @@ class _Cursor:
     async def fetchall(self):
         return self.rows
 
+    async def executemany(self, sql, rows):
+        assert "INSERT INTO pe_strategy_candle_evidence" in sql
+        for row in rows:
+            self.conn.image[3].setdefault((row["sym"], row["ms"]), json.loads(row["body"]))
+
     async def execute(self, sql, p):
         sql = " ".join(sql.lower().split())
-        states, events, trades = self.conn.image
+        states, events, trades, _ = self.conn.image
         sym = p["sym"]
         if sql.startswith("begin"):
             states.setdefault(sym, (0, 0, None, None))
@@ -83,7 +88,7 @@ class _Transaction:
 
 class _Database:
     def __init__(self):
-        self.image = ({}, {}, {})
+        self.image = ({}, {}, {}, {})
         self.pool = SimpleNamespace(acquire=lambda: _Transaction(self))
 
     async def _run(self, fn):
@@ -155,13 +160,55 @@ def test_stats_rates_and_schema_readiness():
     asyncio.run(check())
 
 
+def test_minute_capture_atomic_retry_and_immutable_first_reading():
+    async def check():
+        db = _Database()
+        repo = StrategyRepository(db)
+        symbol = "XAU_USD"
+        minute = {"ts_ms": 60_000, "raw": {"close": 2000}, "algo": {"pressure5": .68}}
+        altered = {**minute, "algo": {"pressure5": .92}}
+        for _ in range(2):
+            assert await repo.save(symbol, 0, {"version": "1"}, [], minutes=[minute]) == 1
+        try:
+            await repo.save(symbol, 0, {"version": "1"}, [], minutes=[altered])
+            raise AssertionError("Wrong evidence allowed on a stale checkpoint")
+        except CheckpointConflict:
+            pass
+        assert await repo.save(symbol, 1, {"version": "2"}, [], minutes=[altered]) == 2
+        assert db.image[3] == {(symbol, 60_000): minute}
+        # Discard the entire transaction if serialization of a later minute fails.
+        invalid = {**minute, "ts_ms": 180_000, "raw": {"close": float("nan")}}
+        try:
+            await repo.save(symbol, 2, {"version": "3"}, [], minutes=[{**minute, "ts_ms": 120_000}, invalid])
+            raise AssertionError("Invalid evidence committed")
+        except ValueError:
+            pass
+        assert await repo.load(symbol) == (2, {"version": "2"})
+        assert db.image[3] == {(symbol, 60_000): minute}
+    asyncio.run(check())
+
+
 def test_standalone_strategy_migration_is_additive_and_rerunnable():
     from app.store.schema import split_blocks
     content = (Path(__file__).resolve().parents[1] / "sql" / "oracle_strategies.sql").read_text(encoding="utf-8")
+    content += (Path(__file__).resolve().parents[1] / "sql" / "oracle_candle_evidence.sql").read_text(encoding="utf-8-sig")
     blocks = split_blocks(content)
-    assert len(blocks) == 6
+    assert len(blocks) == 7
     for block in blocks:
         assert block.startswith("BEGIN") and block.endswith("END;") and "SQLCODE != -955" in block
     assert all(f"CREATE TABLE {name.lower()}" in content for name in TABLES)
     assert "DROP TABLE" not in content.upper() and "DELETE FROM" not in content.upper()
 
+
+def test_oracle_materialized_and_serialized_json():
+    import asyncio
+    from unittest.mock import AsyncMock
+    from app.store.strategy_repo import _decode
+
+    async def check():
+        obj = {"config": {"window_minutes": 10}}
+        for value in (obj, '{"config":{"window_minutes":10}}', b'{"config":{"window_minutes":10}}',
+                      AsyncMock(read=AsyncMock(return_value='{"config":{"window_minutes":10}}'))):
+            assert await _decode(value) == obj
+        assert await _decode(None) is None
+    asyncio.run(check())
